@@ -1,0 +1,21 @@
+services:
+  backend_pgsql:
+    container_name: backend_pgsql
+    image: postgres:11-alpine
+    restart: unless-stopped
+    # networks:
+    #   - dev_network
+    ports:
+      - 5432:5432
+    # environment:
+    #   - POSTGRES_PASSWORD=6jhVPaQWhgEMl0sXPnNmkLfS
+    volumes:
+      - backend_pgsql_closure_table:/var/lib/postgresql
+      - backend_pgsql_data_closure_table:/var/lib/postgresql/data
+  
+  closure_table:
+    depends_on:
+      - backend_pgsql
+    build:
+      context: .
+      dockerfile: Dockerfile
