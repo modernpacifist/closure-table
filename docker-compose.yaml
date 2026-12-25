@@ -1,21 +1,28 @@
 services:
-  backend_pgsql:
-    container_name: backend_pgsql
-    image: postgres:11-alpine
-    restart: unless-stopped
-    # networks:
-    #   - dev_network
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: closure
+      POSTGRES_USER: closure
+      POSTGRES_PASSWORD: closure
     ports:
-      - 5432:5432
-    # environment:
-    #   - POSTGRES_PASSWORD=6jhVPaQWhgEMl0sXPnNmkLfS
-    volumes:
-      - backend_pgsql_closure_table:/var/lib/postgresql
-      - backend_pgsql_data_closure_table:/var/lib/postgresql/data
-  
-  closure_table:
-    depends_on:
-      - backend_pgsql
-    build:
-      context: .
-      dockerfile: Dockerfile
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "closure"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: closure
+      MYSQL_USER: closure
+      MYSQL_PASSWORD: closure
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-uclosure", "-pclosure", "closure", "-e", "SELECT 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 60

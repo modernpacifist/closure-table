@@ -1,4 +1,4 @@
-module github.com/modernpacifist/closuretable
+module github.com/modernpacifist/closure-table
 
 go 1.23.2
 
